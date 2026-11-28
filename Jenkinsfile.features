@@ -1,8 +1,24 @@
+// FEATURE_SHARD は features | user_stories の 2 分割。chain は FEATURE_SHARD_CHAIN と同期すること。
+@groovy.transform.Field
+final List<String> FEATURE_SHARD_CHAIN = ['features', 'user_stories']
+
 pipeline {
   agent none
   options {
     ansiColor('xterm')
     lock(resource: 'global-build-lock')
+  }
+  parameters {
+    string(
+      name: 'FEATURE_SHARD',
+      defaultValue: 'features',
+      description: 'features または user_stories。連鎖キック時は自動で渡される。'
+    )
+    booleanParam(
+      name: 'CHAIN_NEXT',
+      defaultValue: true,
+      description: '成功・失敗にかかわらず次シャードをキックする。手動で単体再実行するときは false にする。'
+    )
   }
   environment {
     APP_NAME = 'hyacc'
@@ -11,7 +27,7 @@ pipeline {
     REMOTE = 'true'
   }
   stages {
-    stage('features') {
+    stage('e2e') {
       agent {
         kubernetes {
           inheritFrom 'default mysql chrome'
@@ -33,19 +49,79 @@ spec:
         }
       }
       steps {
+        script {
+          def shardId = resolveFeatureShard()
+          env.FEATURE_SHARD_ID = shardId
+        }
         container('app') {
-          sh "bundle exec rake dad:db:create"
-          sh "bundle exec rails db:reset"
-          sh 'bundle exec rake dad:test'
-          sh 'bundle exec rake dad:test user_stories'
+          sh '''
+            set -euo pipefail
+            bundle exec rake dad:db:create
+            bundle exec rails db:reset
+            bundle exec rake dad:test "${FEATURE_SHARD_ID}"
+          '''
         }
       }
       post {
         always {
-          publishHTML(target: [allowMissing: true, alwaysLinkToLastBuild: true, reportDir: 'features/reports', reportName: 'Features', reportFiles: 'index.html'])
-          publishHTML(target: [allowMissing: true, alwaysLinkToLastBuild: true, reportDir: 'user_stories/reports', reportName: 'UserStories', reportFiles: 'index.html'])
+          script {
+            def shardLabel = env.FEATURE_SHARD_ID
+            if (!(shardLabel in FEATURE_SHARD_CHAIN)) {
+              return
+            }
+            publishHTML(target: [
+              allowMissing: true,
+              alwaysLinkToLastBuild: true,
+              reportDir: "${shardLabel}/reports",
+              reportName: shardIdToReportName(shardLabel),
+              reportFiles: 'index.html'
+            ])
+          }
         }
       }
     }
   }
+  post {
+    always {
+      script {
+        if (currentBuild.currentResult != 'ABORTED') {
+          chainNextFeatureShard()
+        }
+      }
+    }
+  }
+}
+
+void chainNextFeatureShard() {
+  if (params.CHAIN_NEXT == false) {
+    return
+  }
+  def nextShard = nextFeatureShard(env.FEATURE_SHARD_ID)
+  if (!nextShard) {
+    return
+  }
+  build job: 'hyacc-features', wait: false, parameters: [
+    string(name: 'FEATURE_SHARD', value: nextShard),
+    booleanParam(name: 'CHAIN_NEXT', value: true),
+  ]
+}
+
+String nextFeatureShard(String shardId) {
+  def idx = FEATURE_SHARD_CHAIN.indexOf(shardId)
+  if (idx < 0 || idx >= FEATURE_SHARD_CHAIN.size() - 1) {
+    return null
+  }
+  return FEATURE_SHARD_CHAIN[idx + 1]
+}
+
+String resolveFeatureShard() {
+  def fromParam = params.FEATURE_SHARD?.trim()
+  if (fromParam) {
+    return fromParam
+  }
+  return FEATURE_SHARD_CHAIN[0]
+}
+
+String shardIdToReportName(String shardId) {
+  shardId.split('_').collect { it.capitalize() }.join('')
 }

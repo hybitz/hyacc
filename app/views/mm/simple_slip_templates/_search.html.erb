@@ -3,7 +3,7 @@
     <div class="input-group">
       <label class="input-group-text"><%= SimpleSlipTemplate.human_attribute_name :remarks %></label>
       <%= text_field 'finder', 'remarks', class: 'form-control' %>
-      <a href='#' onclick='$("#finder_remarks").val(""); return false;' class="input-group-text">×</a>
+      <a href='#' onclick='$("#finder_remarks").val("").focus(); return false;' class="input-group-text">×</a>
     </div>
   </div>
   <div class="col-auto">

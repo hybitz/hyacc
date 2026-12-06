@@ -86,7 +86,11 @@ spec:
   }
   post {
     success {
-      build job: 'hyacc-features', wait: false
+      // 先頭シャードのみキック。次は Jenkinsfile.features の post で user_stories を 1 本キックする。
+      build job: 'hyacc-features', wait: false, parameters: [
+        string(name: 'FEATURE_SHARD', value: 'features'),
+        booleanParam(name: 'CHAIN_NEXT', value: true),
+      ]
     }
   }
 }

@@ -25,7 +25,7 @@
       <div class="input-group">
         <label class="input-group-text">摘要</label>
         <%= text_field 'finder', 'remarks', class: 'form-control' %>
-        <a href="#" onclick='$("#finder_remarks").val(""); return false;' class="input-group-text">×</a>
+        <a href="#" onclick='$("#finder_remarks").val("").focus(); return false;' class="input-group-text">×</a>
       </div>
     </span>
   	<div class="m-2">

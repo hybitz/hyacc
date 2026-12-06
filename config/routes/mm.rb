@@ -10,7 +10,11 @@ Rails.application.routes.draw do
       end
     end
 
-    resources :bank_accounts
+    resources :bank_accounts do
+      member do
+        post 'disable'
+      end
+    end
 
     resources :banks do
       collection do

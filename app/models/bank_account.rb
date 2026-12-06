@@ -6,6 +6,7 @@ class BankAccount < ApplicationRecord
   validates :name, :presence => true, uniqueness: {case_sensitive: false}
   validates :holder_name, :presence => true
   validates_with Validators::ReferencedOnDeletionValidator
+  validates_with Validators::ReferencedOnDisableValidator
 
   def bank_name
     return nil unless bank

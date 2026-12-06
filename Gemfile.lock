@@ -177,7 +177,7 @@ GEM
       cucumber (>= 7, < 12)
       railties (>= 6.1, < 9)
     cucumber-tag-expressions (8.1.0)
-    daddy (0.12.7)
+    daddy (0.12.8)
       docker-api
       highline
       i18n
@@ -185,6 +185,7 @@ GEM
       itamae-plugin-recipe-daddy
       itamae-plugin-resource-pip
       ohai
+      rustic-rails
     dalli (4.3.12)
       logger
     database_cleaner (2.1.0)
@@ -258,7 +259,7 @@ GEM
     holiday_jp (0.8.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
-    image_processing (2.2.1)
+    image_processing (2.2.2)
     io-console (0.9.5)
     ipaddress (0.8.3)
     irb (1.19.0)
@@ -276,7 +277,7 @@ GEM
       itamae (~> 1.10, >= 1.10.2)
       itamae-plugin-recipe-selenium (~> 0.1)
       itamae-plugin-resource-pip (~> 1.1)
-    itamae-plugin-recipe-selenium (0.5.11)
+    itamae-plugin-recipe-selenium (0.5.12)
       itamae (~> 1.10, >= 1.10.4)
     itamae-plugin-resource-pip (1.1.1)
       itamae (~> 1.2)
@@ -290,7 +291,7 @@ GEM
     jquery-ui-rails (8.0.1)
       railties (>= 3.2.16)
     json (2.21.2)
-    jwt (3.3.0)
+    jwt (3.3.2)
       base64
     libyajl2 (2.1.0)
     logger (1.7.0)
@@ -409,7 +410,7 @@ GEM
     prettyprint (0.2.1)
     prism (2.1.0-x86_64-linux-gnu)
     public_suffix (7.0.5)
-    puma (8.1.2)
+    puma (8.1.3)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
@@ -489,6 +490,7 @@ GEM
       rexml
     ruby-progressbar (1.13.0)
     rubyzip (3.7.0)
+    rustic-rails (0.0.3-x86_64-linux-gnu)
     sassc (2.4.0)
       ffi (~> 1.9)
     sassc-rails (2.1.2)
@@ -568,10 +570,10 @@ GEM
       bindex (>= 0.4.0)
       railties (>= 8.0.0)
     websocket (1.2.11)
-    websocket-driver (0.9.0)
+    websocket-driver (0.9.1)
       base64
       websocket-extensions (>= 0.2.0)
-    websocket-extensions (0.2.0)
+    websocket-extensions (0.3.0)
     wicked_pdf (1.4.0)
       activesupport
     will_paginate (4.0.1)

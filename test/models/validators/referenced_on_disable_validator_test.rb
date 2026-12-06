@@ -57,4 +57,21 @@ class ReferencedOnDisableValidatorTest < ActiveSupport::TestCase
     assert office.invalid?
     assert_equal ERR_BANK_OFFICE_DISABLE_LINKED, office.errors[:base].first
   end
+
+  def test_BankAccount_参照なしで無効化できる
+    account = BankAccount.find(2)
+    assert_not Investment.where(bank_account_id: account.id).exists?
+
+    account.disabled = true
+    assert account.valid?
+  end
+
+  def test_BankAccount_参照ありでは無効化できない
+    account = BankAccount.find(3)
+    assert Investment.where(bank_account_id: account.id).exists?
+
+    account.disabled = true
+    assert account.invalid?
+    assert_equal ERR_BANK_ACCOUNT_DISABLE_LINKED, account.errors[:base].first
+  end
 end

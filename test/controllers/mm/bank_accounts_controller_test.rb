@@ -58,6 +58,43 @@ class Mm::BankAccountsControllerTest < ActionController::TestCase
     assert_redirected_to :action => 'index'
   end
 
+  def test_無効化
+    sign_in admin
+    post :disable, params: {id: bank_account.id}
+    assert_response :redirect
+    assert_redirected_to action: 'index'
+    assert bank_account.reload.disabled?
+  end
+
+  def test_参照ありでは無効化できない
+    sign_in admin
+    account = BankAccount.find(3)
+    assert Investment.where(bank_account_id: account.id).exists?
+
+    post :disable, params: {id: account.id}
+    assert_redirected_to action: 'index'
+    assert_not account.reload.disabled?
+    assert flash[:is_error_message]
+    assert_equal [ERR_BANK_ACCOUNT_DISABLE_LINKED], flash[:notice]
+  end
+
+  def test_状態で検索できる
+    sign_in admin
+    enabled = bank_account
+    disabled = BankAccount.find(2)
+    disabled.update_columns(disabled: true)
+
+    get :index, params: {finder: {disabled: 'false'}, commit: '表示'}
+    assert_response :success
+    assert_includes assigns(:bank_accounts), enabled
+    assert_not_includes assigns(:bank_accounts), disabled
+
+    get :index, params: {finder: {disabled: 'true'}, commit: '表示'}
+    assert_response :success
+    assert_includes assigns(:bank_accounts), disabled
+    assert_not_includes assigns(:bank_accounts), enabled
+  end
+
   def test_金融機関が未登録
     Bank.delete_all
     sign_in admin

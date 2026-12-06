@@ -10,6 +10,12 @@ module Validators
           ->(record) { EmployeeBankAccount.where(bank_id: record.id).exists? },
         ],
       },
+      'BankAccount' => {
+        error: HyaccErrors::ERR_BANK_ACCOUNT_DISABLE_LINKED,
+        checks: [
+          ->(record) { Investment.where(bank_account_id: record.id).exists? },
+        ],
+      },
       'BankOffice' => {
         error: HyaccErrors::ERR_BANK_OFFICE_DISABLE_LINKED,
         checks: [

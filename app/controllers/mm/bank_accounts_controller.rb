@@ -1,8 +1,10 @@
 class Mm::BankAccountsController < Base::HyaccController
   before_action :check_banks
-  
+
+  helper_method :finder
+
   def index
-    @bank_accounts = current_company.bank_accounts
+    @bank_accounts = finder.list
   end
   
   def new
@@ -64,7 +66,43 @@ class Mm::BankAccountsController < Base::HyaccController
     redirect_to action: :index
   end
 
+  def disable
+    @bank_account = current_company.bank_accounts.find(params[:id])
+    @bank_account.disabled = true
+
+    begin
+      @bank_account.transaction do
+        @bank_account.save!
+      end
+
+      flash[:notice] = "#{@bank_account.name} を無効にしました。"
+    rescue Exception => e
+      handle(e)
+    end
+
+    redirect_to action: :index
+  end
+
   private
+
+  def finder
+    unless @finder
+      @finder = BankAccountFinder.new(finder_params)
+      @finder.company_id = current_company.id
+      @finder.page = params[:page]
+      @finder.per_page = current_user.slips_per_page
+    end
+
+    @finder
+  end
+
+  def finder_params
+    if params[:finder]
+      params.require(:finder).permit(
+        :disabled
+      )
+    end
+  end
 
   def bank_account_params
     params.require(:bank_account).permit(

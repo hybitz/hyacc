@@ -1,3 +1,4 @@
+<%= render 'common/search' %>
 <%= flash_notice %>
 
 <% if @bank_accounts.present? %>
@@ -11,6 +12,7 @@
       <th>口座名</th>
       <th>口座名義</th>
       <th class="text-center">給与支払口座</th>
+      <th class="text-center"><%= BankAccount.human_attribute_name :disabled %></th>
       <th class="text-center"></th>
     </tr>
   </thead>
@@ -24,14 +26,21 @@
         <td><%= ba.name %></td>
         <td><%= ba.holder_name %></td>
         <td class="text-center"><%= ba.for_payroll? ? 'はい' : 'いいえ' %></td>
+        <td class="text-center"><%= HyaccConst::DISABLED_TYPES[ba.disabled] %></td>
         <td class="text-center">
           <%= link_to '編集', edit_mm_bank_account_path(ba), remote: true, class: 'btn btn-sm btn-light' %>
-          <%= link_to '削除', mm_bank_account_path(ba), method: :delete, class: 'btn btn-sm btn-light', data: {confirm: "#{ba.name} を削除します。\nよろしいですか？"} %>
+          <% if ba.disabled? %>
+            <%= link_to '削除', mm_bank_account_path(ba), method: :delete, class: 'btn btn-sm btn-danger', data: {confirm: "#{ba.name} を削除します。\nよろしいですか？"} %>
+          <% else %>
+            <%= link_to '無効', disable_mm_bank_account_path(ba), method: :post, class: 'btn btn-sm btn-warning', data: {confirm: "#{ba.name} の状態を無効にします。よろしいですか？"} %>
+          <% end %>
         </td>
       </tr>
     <% end %>
   </tbody>
 </table>
+
+<%= will_paginate @bank_accounts %>
 <% else %>
   <%= render 'common/empty_result' %>
 <% end %>

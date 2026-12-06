@@ -3,6 +3,7 @@ module HyaccErrors
   ERR_ACCOUNT_ALREADY_USED = "既に伝票の存在する勘定科目のため削除できません。"
   ERR_AMOUNT_UNBALANCED_BY_BRANCH = "部門別で貸借の金額が一致しません。"
   ERR_BANK_ACCOUNT_LINKED = "既に有価証券取引の存在する金融口座のため削除できません。"
+  ERR_BANK_ACCOUNT_DISABLE_LINKED = "既に有価証券取引の存在する金融口座のため、無効にできません。"
   ERR_BANK_DISABLE_LINKED = "金融機関は既に関連口座が存在するため、無効にできません。"
   ERR_BANK_LINKED = "金融機関は既に関連口座が存在するため、削除できません。"
   ERR_BANK_OFFICE_DISABLE_LINKED = "は既に関連口座が存在するため、無効にできません。"

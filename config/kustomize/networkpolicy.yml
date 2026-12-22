@@ -1,0 +1,49 @@
+# 同じ名前空間にいる他のアプリの Pod から hyacc の Pod への通信を禁止する。
+#
+# 前提: EKS では Amazon VPC CNI のネットワークポリシー機能（enableNetworkPolicy）が有効でないと、
+# NetworkPolicy は作成できても何も遮断しない（エラーにもならない）。
+#
+# NetworkPolicy は許可の足し算なので、
+#   1. hyacc の全 Pod の Ingress を一旦すべて拒否し、
+#   2. hyacc-app のポート 3000 だけを ALB のサブネットから許可する。
+# 同じ Pod の memcached（11211）は許可しないので、他の Pod からは届かない（Pod 内の localhost 通信は対象外）。
+#
+# 他のアプリには触れない（podSelector は hyacc のラベルだけを選ぶ）。
+# 名前空間全体を拒否する podSelector: {} にすると、他のアプリの Pod も ALB から届かなくなる。
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hyacc-deny-ingress
+spec:
+  podSelector:
+    matchExpressions:
+    - key: app
+      operator: In
+      values: [hyacc-app, hyacc-db]
+  policyTypes: [Ingress]
+  # ingress を書かない = 受信をすべて拒否
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: hyacc-app-allow-alb
+spec:
+  podSelector:
+    matchLabels:
+      app: hyacc-app
+  policyTypes: [Ingress]
+  ingress:
+  - from:
+    # 下の cidr（0.0.0.0/0）はサンプル設定。本番の値ではない。
+    # 適用する前に、ALB を置いているサブネットの CIDR（通常はパブリックサブネット）に置き換える。
+    # 置き換えないまま適用しても apply は成功し、すべての送信元（他のアプリの Pod を含む）から届いてしまう。
+    # VPC 全体の CIDR や Pod と同じサブネットの CIDR は書かない。VPC CNI では Pod の IP も
+    # VPC のサブネットから払い出されるので、同じ範囲にいる他のアプリの Pod まで許可してしまう。
+    # ALB の target-type は ip であること（Service が ClusterIP のため）。instance だと
+    # 送信元がノードの IP になり、この許可に当たらない。
+    - ipBlock:
+        cidr: 0.0.0.0/0
+    ports:
+    - protocol: TCP
+      port: 3000

@@ -68,7 +68,7 @@ class Hr::PayrollsController < Base::HyaccController
       flash[:notice] = "#{@payroll.employee.fullname}さんの#{title}を登録しました。"
       render 'common/reload'
 
-    rescue ActiveRecord::RecordInvalid => e
+    rescue ActiveRecord::RecordInvalid, HyaccException => e
       handle(e)
       render @payroll.is_bonus? ? 'new_bonus' : 'new'
     end
@@ -94,6 +94,9 @@ class Hr::PayrollsController < Base::HyaccController
 
     begin
       @payroll.transaction do
+        # 旧伝票が削除できる締め状態か確認
+        payroll_on_db.validate_closing_status_on_destroy
+
         # 給与・支払い伝票は新規追加するので、旧伝票を削除
         Journal.find(payroll_journal_on_db.id).destroy if payroll_journal_on_db
         Journal.find(pay_journal_on_db.id).destroy if pay_journal_on_db
@@ -105,7 +108,7 @@ class Hr::PayrollsController < Base::HyaccController
       flash[:notice] = "#{@payroll.employee.fullname}さんの#{title}を更新しました。"
       render 'common/reload'
 
-    rescue ActiveRecord::RecordInvalid => e
+    rescue ActiveRecord::RecordInvalid, HyaccException => e
       handle(e)
       render @payroll.is_bonus? ? 'edit_bonus' : 'edit'
     end
@@ -120,9 +123,9 @@ class Hr::PayrollsController < Base::HyaccController
 
       flash[:notice] = "#{title}を削除しました。"
       render 'common/reload'
-    rescue ActiveRecord::RecordInvalid => e
+    rescue ActiveRecord::RecordInvalid, HyaccException => e
       handle(e)
-      render :edit
+      render @payroll.is_bonus? ? 'edit_bonus' : 'edit'
     end
   end
 

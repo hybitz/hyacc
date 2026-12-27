@@ -257,4 +257,62 @@ class Hr::PayrollsControllerTest < ActionController::TestCase
     assert Journal.where(payroll_id: @payroll.id).empty?
   end
 
+  def test_本締の年度への給与の登録がエラーになること
+    close_fiscal_year(200904)
+
+    sign_in admin
+    assert_no_difference ['Payroll.count', 'Journal.count'] do
+      post :create, params: {payroll: payroll_params(ym: 200904)}, xhr: true
+    end
+    assert_response :success
+    assert_template 'new'
+    assert_equal ERR_CLOSING_STATUS_CLOSED, flash[:notice]
+  end
+
+  def test_本締の年度への賞与の登録がエラーになること
+    close_fiscal_year(200904)
+
+    sign_in admin
+    params = payroll_params(ym: 200904).except(:base_salary).merge(is_bonus: true, temporary_salary: '500000')
+    assert_no_difference ['Payroll.count', 'Journal.count'] do
+      post :create, params: {payroll: params}, xhr: true
+    end
+    assert_response :success
+    assert_template 'new_bonus'
+    assert_equal ERR_CLOSING_STATUS_CLOSED, flash[:notice]
+  end
+
+  def test_本締の年度の給与の更新がエラーになること
+    journal_ids = Journal.where(payroll_id: payroll.id).order(:id).pluck(:id)
+    assert journal_ids.any?
+    close_fiscal_year(payroll.ym)
+
+    sign_in admin
+    patch :update, xhr: true, params: {id: payroll.id, payroll: payroll_params(ym: payroll.ym)}
+    assert_response :success
+    assert_template 'edit'
+    assert_equal ERR_CLOSING_STATUS_CLOSED, flash[:notice]
+    assert_equal journal_ids, Journal.where(payroll_id: payroll.id).order(:id).pluck(:id)
+  end
+
+  def test_本締の年度の給与の削除がエラーになること
+    close_fiscal_year(payroll.ym)
+
+    sign_in admin
+    assert_no_difference ['Payroll.count', 'Journal.count'] do
+      delete :destroy, params: {id: payroll.id}, xhr: true
+    end
+    assert_response :success
+    assert_template 'edit'
+    assert_equal ERR_CLOSING_STATUS_CLOSED, flash[:notice]
+  end
+
+  private
+
+  def close_fiscal_year(ym)
+    fiscal_year = admin.employee.company.get_fiscal_year(ym)
+    assert fiscal_year
+    fiscal_year.update!(closing_status: CLOSING_STATUS_CLOSED)
+  end
+
 end

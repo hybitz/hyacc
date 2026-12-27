@@ -20,6 +20,9 @@ class Payroll < ApplicationRecord
                             :hours_of_late_night_work,
                             allow_nil: true, message: 'は数値で入力して下さい。'
 
+  # 伝票の削除より前に締め状態を確認する
+  before_destroy :validate_closing_status_on_destroy
+
   has_one :payroll_journal, class_name: 'Auto::Journal::Payroll', dependent: :destroy
   has_one :pay_journal, class_name: 'Auto::Journal::PayrollPay', dependent: :destroy
   has_one :commission_journal, class_name: 'Auto::Journal::PayrollCommission', dependent: :destroy
@@ -242,6 +245,12 @@ class Payroll < ApplicationRecord
     (pay_day << 1).strftime("%Y%m").to_i
   end
 
+  def validate_closing_status_on_destroy
+    [payroll_journal, pay_journal, commission_journal].compact.each do |j|
+      JournalUtil.validate_closing_status_on_delete(j)
+    end
+  end
+
   private
 
   def find_payroll_journal_detail(account_code, sub_account_code)
@@ -330,6 +339,9 @@ class Payroll < ApplicationRecord
         Rails.logger.warn j.journal_details.map(&:attributes).to_yaml
         raise e
       end
+
+      # 仕訳チェック（貸借・締め状態）
+      JournalUtil.validate_journal(j)
     end
   end
 end

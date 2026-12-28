@@ -1,6 +1,37 @@
 #!/usr/bin/env ruby
+# 既定では cooldown を考慮せず、脆弱性があれば失敗する。
+# BUNDLER_AUDIT_WITHOUT_COOLDOWN=false なら、修正版がまだ cooldown（Gemfile の source）期間中の脆弱性は
+# 警告だけ出して失敗にしない。期間が明けても更新していなければ失敗する。
+# 修正版が無い、または公開日時を確認できない場合は、false でも失敗する。判定は lib/ci/audit_cooldown.rb
+# CI では Jenkins ジョブのビルドパラメータで渡す（Jenkinsfile には書かない）
 require_relative "../config/boot"
 require "bundler/audit/cli"
+require_relative "../lib/ci/audit_cooldown"
+
+module BundlerAuditCooldown
+  def scan_specs(options = {})
+    return enum_for(__method__, options) unless block_given?
+
+    cooldown = Ci::AuditCooldown.new
+    pending = 0
+
+    super(options) do |result|
+      if (fix = cooldown.pending_fix(result.gem, result.advisory))
+        pending += 1
+        warn "bundler-audit: [保留] #{result.gem.name} #{result.gem.version} #{result.advisory.identifiers.join(' / ')}" \
+             "（#{result.advisory.criticality || '深刻度不明'}）: #{result.advisory.title.to_s.strip}\n" \
+             "  修正版 #{fix[:version]} は #{fix[:available_at].getlocal.strftime('%Y-%m-%d %H:%M %Z')} まで cooldown 期間中です。" \
+             "急ぐ場合: bundle update #{result.gem.name} --cooldown 0"
+      else
+        yield result
+      end
+    end
+
+    warn "bundler-audit: cooldown 期間中のため保留にした脆弱性が #{pending} 件あります（以下の結果には含みません）" if pending.positive?
+  end
+end
+
+Bundler::Audit::Scanner.prepend(BundlerAuditCooldown) if ENV['BUNDLER_AUDIT_WITHOUT_COOLDOWN'] == 'false'
 
 ARGV.concat %w[ --config config/bundler-audit.yml ] if ARGV.empty? || ARGV.include?("check")
 Bundler::Audit::CLI.start

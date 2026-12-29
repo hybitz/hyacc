@@ -66,14 +66,17 @@ class Hr::PayrollHelperTest < ActionView::TestCase
     assert_equal 35650, p.health_insurance
   end
 
-  def test_get_tax_monthly_standardの取得
+  def test_get_tax_標準報酬月額が空なら0円として扱う
     employee_id = 8
     e = Employee.find(employee_id)
     assert_equal '13', e.business_office.prefecture_code
     ym = 202507
 
     p = get_tax(ym, employee_id, nil, 310000, 0, 0, 0)
-    assert_equal 300000, p.monthly_standard
+    assert_equal 0, p.monthly_standard
+
+    p = get_tax(ym, employee_id, '', 310000, 0, 0, 0)
+    assert_equal 0, p.monthly_standard
   end
 
   def test_get_tax_翌月払い以外はエラーが発生する

@@ -106,7 +106,7 @@ module Hr::PayrollHelper
       payroll.housing_allowance = housing_allowance.to_i
       payroll.qualification_allowance = qualification_allowance.to_i
 
-      payroll.monthly_standard = monthly_standard.presence || get_standard_remuneration(payroll.base_ym, e, payroll.salary_subtotal)
+      payroll.monthly_standard = monthly_standard.to_i
     end
 
     # 社会保険

@@ -234,11 +234,30 @@ class Hr::PayrollsControllerTest < ActionController::TestCase
     ym = 200811
     pay_day = Employee.find(1).company.get_actual_pay_day_for(ym).to_fs
     
-    get :auto_calc, params: {payroll: {ym: ym, employee_id: 1, base_salary: 424000, pay_day: pay_day}}, xhr: true
+    get :auto_calc, params: {payroll: {ym: ym, employee_id: 1, base_salary: 424000, monthly_standard: 380000, pay_day: pay_day}}, xhr: true
 
     assert_response :success
     assert json = ActiveSupport::JSON.decode(response.body)
     assert_equal 15580, json['health_insurance']
+  end
+
+  def test_auto_calc_標準報酬月額が空なら0円として計算する
+    sign_in admin
+
+    finder = PayrollFinder.new(current_user)
+    finder.fiscal_year = 2008
+    finder.employee_id = 1
+    @request.session[PayrollFinder] = finder
+    ym = 200811
+    pay_day = Employee.find(1).company.get_actual_pay_day_for(ym).to_fs
+
+    get :auto_calc, params: {payroll: {ym: ym, employee_id: 1, base_salary: 424000, monthly_standard: '', pay_day: pay_day}}, xhr: true
+
+    assert_response :success
+    assert json = ActiveSupport::JSON.decode(response.body)
+    assert_equal 2378, json['health_insurance']
+    assert_equal 0, json['welfare_pension']
+    assert_equal 0, json['child_and_childcare_support']
   end
 
   def test_削除

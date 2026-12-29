@@ -78,6 +78,15 @@
         <td></td>
       </tr>
       <tr>
+        <th>社会保険料の徴収</th>
+        <td><%= @company.social_insurance_collection_name %></td>
+        <td class="text-center">
+          <%= link_to '変更', edit_mm_company_path(@company, field: 'social_insurance_collected_in_current_month'), class: 'btn btn-light btn-small', onclick: 'company.edit(this); return false;' %>
+          <%= button_tag '更新', onclick: 'company.update(this);' %>
+          <%= button_tag 'キャンセル', onclick: 'company.cancel(this)' %>
+        </td>
+      </tr>
+      <tr>
         <th>給与支払日</th>
         <td><%= @company.pay_day_definition_jp %></td>
         <td class="text-center">

@@ -4,4 +4,8 @@ module Mm::CompaniesHelper
     [['当月', 0], ['翌月', 1], ['翌々月', 2]]
   end
 
+  def list_of_social_insurance_collection
+    [['当月徴収', true], ['翌月徴収', false]]
+  end
+
 end

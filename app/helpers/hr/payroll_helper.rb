@@ -2,7 +2,7 @@ module Hr::PayrollHelper
 
   # 標準報酬月額の計算
   def get_standard_remuneration(ym, employee, salary)
-    # 翌月徴収
+    # ym は社会保険料の対象年月（Payroll#base_ym）
     # 当月払い、翌々月払いは未対応
     ret = 0
 

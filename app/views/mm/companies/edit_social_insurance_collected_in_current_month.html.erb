@@ -1,0 +1,3 @@
+<%= form_with model: [:mm, @company], data: {remote: true} do |f| %>
+  <%= f.select :social_insurance_collected_in_current_month, list_of_social_insurance_collection %>
+<% end %>

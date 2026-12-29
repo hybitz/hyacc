@@ -16,6 +16,19 @@ class Hr::PayrollHelperTest < ActionView::TestCase
     assert_equal 0, p.child_and_childcare_support
   end
 
+  def test_子ども子育て支援金_当月徴収なら4月支給の3月分給与から控除する
+    employee_id = 1
+    Employee.find(employee_id).company.update!(social_insurance_collected_in_current_month: true)
+
+    p = get_tax(202603, employee_id, 300_000, 300_000, 0, 0, 0)
+    assert_equal 202604, p.base_ym
+    assert_equal 345, p.child_and_childcare_support
+
+    p = get_tax(202602, employee_id, 300_000, 300_000, 0, 0, 0)
+    assert_equal 202603, p.base_ym
+    assert_equal 0, p.child_and_childcare_support
+  end
+
   def test_get_tax_for_general
     employee_id = 8
     e = Employee.find(employee_id)

@@ -166,6 +166,10 @@ class Company < ApplicationRecord
     return "#{month_jp}#{day || 25}日"
   end
 
+  def social_insurance_collection_name
+    social_insurance_collected_in_current_month? ? '当月徴収' : '翌月徴収'
+  end
+
   def payroll_day(ym)
     if month_of_pay_day_definition == 0
       day_of_pay_day_definition

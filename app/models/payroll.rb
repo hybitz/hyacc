@@ -240,9 +240,11 @@ class Payroll < ApplicationRecord
     @_journaled_child_and_childcare_support_employee
   end
 
+  # 社会保険料の対象年月
+  # 当月徴収なら支給月、翌月徴収なら支給月の前月
   def base_ym
-    # 当月払い、翌々月払いは未対応
-    (pay_day << 1).strftime("%Y%m").to_i
+    months_before = employee.company.social_insurance_collected_in_current_month? ? 0 : 1
+    (pay_day << months_before).strftime("%Y%m").to_i
   end
 
   def validate_closing_status_on_destroy

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_06_064352) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
   create_table "accounts", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.string "code", default: "", null: false
     t.string "name", default: "", null: false
@@ -241,6 +241,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_06_064352) do
     t.string "labor_insurance_number", limit: 14
     t.string "social_insurance_number"
     t.integer "retirement_savings_after"
+    t.boolean "social_insurance_collected_in_current_month", default: false, null: false
   end
 
   create_table "customers", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|

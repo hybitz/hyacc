@@ -25,16 +25,6 @@
 	<% end %>
 <% end %>
 
-<% @notifications.each do |notification| %>
-  <div style="margin:20px; font-size: larger;">
-    <% if notification.category == "report_submission" %>
-      <%= formatted_message(notification) %>
-    <% else %>
-      <%= notification.message %>
-    <% end %>
-  </div>
-<% end %>
-
 <div id="calendar" style="width: 50%;"></div>
 <script>
   $(document).ready(function() {

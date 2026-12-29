@@ -1,5 +1,5 @@
 class UpdateCategoryOnNotifications < ActiveRecord::Migration[6.1]
   def change
-    Notification.where(category: nil).update_all(category: :report_submission)  
+    execute "UPDATE notifications SET category = 1 WHERE category IS NULL"  
   end
 end

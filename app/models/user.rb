@@ -16,8 +16,6 @@ class User < ApplicationRecord
   has_many :simple_slip_settings, -> { order(:shortcut_key) }
   accepts_nested_attributes_for :simple_slip_settings, allow_destroy: true
 
-  has_many :user_notifications
-
   scope :active_admins, -> {
     joins(:employee).where(
       admin: true, deleted: false,

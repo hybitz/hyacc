@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   create_table "accounts", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.string "code", default: "", null: false
     t.string "name", default: "", null: false
@@ -511,17 +511,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.datetime "updated_at", precision: nil
   end
 
-  create_table "notifications", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
-    t.string "message"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.boolean "deleted", default: false, null: false
-    t.integer "category", null: false
-    t.integer "ym"
-    t.integer "employee_id"
-    t.index ["employee_id"], name: "index_notifications_on_employee_id"
-  end
-
   create_table "payrolls", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.integer "ym", null: false
     t.integer "days_of_work", default: 0
@@ -662,16 +651,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
     t.datetime "updated_at", precision: nil
   end
 
-  create_table "user_notifications", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
-    t.integer "user_id", null: false
-    t.integer "notification_id", null: false
-    t.boolean "visible", default: true, null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["notification_id"], name: "fk_user_notifications_notifications"
-    t.index ["user_id", "notification_id"], name: "index_user_notifications_on_user_id_and_notification_id", unique: true
-  end
-
   create_table "users", id: :integer, charset: "utf8mb4", collation: "utf8mb4_general_ci", force: :cascade do |t|
     t.string "login_id", default: "", null: false
     t.string "email", default: ""
@@ -707,7 +686,4 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "notifications", "employees"
-  add_foreign_key "user_notifications", "notifications", name: "fk_user_notifications_notifications"
-  add_foreign_key "user_notifications", "users", name: "fk_user_notifications_users"
 end

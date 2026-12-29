@@ -85,12 +85,12 @@ GEM
       activerecord (>= 3.0.0)
     addressable (2.10.0)
       public_suffix (>= 2.0.2, < 8.0)
-    anonymous_loader (0.1.5)
-      version_gem (~> 1.1, >= 1.1.17)
+    anonymous_loader (0.1.7)
+      version_gem (~> 1.1, >= 1.1.19)
     ansi (1.6.1)
       logger
-    auth-sanitizer (0.2.5)
-      version_gem (~> 1.1, >= 1.1.16)
+    auth-sanitizer (0.2.7)
+      version_gem (~> 1.1, >= 1.1.18)
     base64 (0.3.0)
     bcrypt (3.1.22)
     benchmark (0.5.0)
@@ -125,16 +125,6 @@ GEM
     carrierwave-i18n (3.1.0)
       carrierwave (>= 3.0.0, < 4)
     cgi (0.5.2)
-    chef-config (19.4.46)
-      addressable (>= 2.9.0)
-      chef-utils (= 19.4.46)
-      fuzzyurl
-      mixlib-config (>= 2.2.12, < 4.0)
-      mixlib-shellout (>= 2.0, < 4.0)
-      racc
-      tomlrb (>= 1.2, < 3.0)
-    chef-utils (19.4.46)
-      concurrent-ruby (>= 1.3.7)
     choice (0.2.0)
     ci_reporter (2.1.0)
       builder (>= 2.1.2)
@@ -147,7 +137,7 @@ GEM
     concurrent-ruby (1.3.8)
     connection_pool (3.0.3)
     crass (1.0.10)
-    csv (3.3.7)
+    csv (3.3.8)
     cucumber (10.2.0)
       base64 (~> 0.2)
       builder (~> 3.2)
@@ -177,16 +167,15 @@ GEM
       cucumber (>= 7, < 13)
       railties (>= 6.1, < 9)
     cucumber-tag-expressions (8.1.0)
-    daddy (0.12.8)
+    daddy (0.12.10)
       docker-api
       highline
       i18n
       itamae
       itamae-plugin-recipe-daddy
       itamae-plugin-resource-pip
-      ohai
       rustic-rails
-    dalli (4.3.12)
+    dalli (4.3.13)
       logger
     database_cleaner (2.1.0)
       database_cleaner-active_record (>= 2, < 3)
@@ -194,7 +183,7 @@ GEM
       activerecord (>= 5.a)
       database_cleaner-core (~> 2.0)
     database_cleaner-core (2.1.0)
-    date (3.7.0)
+    date (3.7.1)
     devise (5.0.4)
       bcrypt (~> 3.0)
       orm_adapter (~> 0.1)
@@ -215,19 +204,17 @@ GEM
     drb (2.3.2)
     erb (6.1.0)
     erubi (1.13.1)
-    excon (1.13.0)
+    excon (1.25.0)
     execjs (2.10.2)
       json (>= 2)
-    faraday (2.16.0)
+    faraday (2.17.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
     faraday-net_http (3.5.0)
       net-http (~> 0.5)
     ffi (1.17.4-x86_64-linux-gnu)
-    ffi-yajl (3.0.1)
-      libyajl2 (>= 2.1)
-    fog-aws (3.33.5)
+    fog-aws (3.33.6)
       base64 (>= 0.2, < 0.4)
       fog-core (~> 2.6)
       fog-json (~> 1.1)
@@ -249,19 +236,17 @@ GEM
       jquery-rails (>= 4.0.5, < 5.0.0)
       jquery-ui-rails (>= 5.0.2)
       momentjs-rails (>= 2.9.0)
-    fuzzyurl (0.9.0)
     globalid (1.5.0)
       activesupport (>= 6.1)
     hashie (6.1.0)
       logger
-    highline (3.1.2)
+    highline (3.1.4)
       reline
     holiday_jp (0.8.1)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     image_processing (2.3.1)
     io-console (0.9.6)
-    ipaddress (0.8.3)
     irb (1.19.0)
       pp (>= 0.6.0)
       prism (>= 1.3.0)
@@ -277,7 +262,7 @@ GEM
       itamae (~> 1.10, >= 1.10.2)
       itamae-plugin-recipe-selenium (~> 0.1)
       itamae-plugin-resource-pip (~> 1.1)
-    itamae-plugin-recipe-selenium (0.5.12)
+    itamae-plugin-recipe-selenium (0.5.13)
       itamae (~> 1.10, >= 1.10.4)
     itamae-plugin-resource-pip (1.1.1)
       itamae (~> 1.2)
@@ -290,10 +275,9 @@ GEM
       thor (>= 0.14, < 2.0)
     jquery-ui-rails (8.0.1)
       railties (>= 3.2.16)
-    json (2.21.2)
-    jwt (3.4.0)
+    json (3.3.1)
+    jwt (3.5.0)
       base64
-    libyajl2 (2.1.0)
     logger (1.7.0)
     loofah (2.25.3)
       crass (~> 1.0.2)
@@ -310,7 +294,7 @@ GEM
     mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1209)
+    mime-types-data (3.2026.1216)
     mimemagic (0.4.3)
       nokogiri (~> 1)
       rake
@@ -323,13 +307,6 @@ GEM
       builder
       minitest (>= 5.0, < 7)
       ruby-progressbar
-    mixlib-cli (2.1.8)
-    mixlib-config (3.0.27)
-      tomlrb
-    mixlib-log (3.2.3)
-      ffi (>= 1.15.5)
-    mixlib-shellout (3.4.10)
-      chef-utils
     momentjs-rails (2.29.4.1)
       railties (>= 3.1)
     mousetrap-rails (1.4.6)
@@ -339,10 +316,10 @@ GEM
       bigdecimal (>= 3.1, < 5)
     mysql2 (0.5.7)
       bigdecimal
-    net-http (0.11.0)
+    net-http (0.11.1)
       net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
-    net-imap (0.6.9)
+    net-imap (0.7.0)
       date
       net-protocol
     net-pop (0.1.2)
@@ -353,8 +330,9 @@ GEM
       net-ssh (>= 2.6.5, < 9.0.0)
     net-smtp (0.5.2)
       net-protocol
-    net-ssh (7.3.10)
+    net-ssh (8.3.1)
       logger
+      openssl (>= 3.2.0)
     net-telnet (0.2.0)
     nio4r (2.7.5)
     nokogiri (1.20.0)
@@ -372,20 +350,6 @@ GEM
       rack (>= 1.2, < 4)
       snaky_hash (~> 2.0, >= 2.0.9)
       version_gem (~> 1.1, >= 1.1.17)
-    ohai (19.1.53)
-      base64
-      chef-config (>= 14.12, < 20)
-      chef-utils (>= 16.0, < 20)
-      ffi (>= 1.15.5)
-      ffi-yajl (>= 2.2, < 4.0, != 3.0.0)
-      ipaddress
-      mixlib-cli (>= 1.7.0)
-      mixlib-config (>= 2.0, < 4.0)
-      mixlib-log (>= 2.0.1, < 4.0)
-      mixlib-shellout (>= 3.3.6, < 3.5.0)
-      plist (~> 3.1)
-      train-core
-      wmi-lite (~> 1.0)
     omniauth (2.4.3)
       hashie (>= 3.5.2)
       logger
@@ -396,14 +360,14 @@ GEM
       oauth2 (~> 2.0)
       omniauth (~> 2.0)
       omniauth-oauth2 (~> 1.8)
-    omniauth-oauth2 (1.10.1)
-      oauth2 (>= 2.0.2, < 3)
+    omniauth-oauth2 (1.10.2)
+      oauth2 (>= 2.0.26, < 3)
       omniauth (~> 2.3, >= 2.3.1)
     omniauth-rails_csrf_protection (2.0.1)
       actionpack (>= 4.2)
       omniauth (~> 2.0)
+    openssl (4.1.0)
     orm_adapter (0.5.0)
-    plist (3.7.2)
     popper_js (2.11.8)
     pp (0.6.4)
       prettyprint
@@ -485,7 +449,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.4.7)
+    rexml (3.5.1)
     ruby-graphviz (1.2.5)
       rexml
     ruby-progressbar (1.13.0)
@@ -544,15 +508,6 @@ GEM
     thor (1.5.0)
     tilt (2.10.0)
     timeout (0.6.1)
-    tomlrb (2.0.5)
-      racc (~> 1.4)
-    train-core (3.16.5)
-      addressable (~> 2.5)
-      ffi (>= 1.16.0, < 1.18)
-      json (>= 2.19.2, < 3.0)
-      mixlib-shellout (>= 2.0, < 4.0)
-      net-scp (>= 1.2, < 5.0)
-      net-ssh (>= 2.9, < 8.0)
     tsort (0.2.0)
     turbolinks (5.2.1)
       turbolinks-source (~> 5.2)
@@ -578,7 +533,6 @@ GEM
     wicked_pdf (1.4.0)
       activesupport
     will_paginate (4.0.1)
-    wmi-lite (1.0.7)
     xpath (3.2.0)
       nokogiri (~> 1.8)
     zeitwerk (2.8.3)

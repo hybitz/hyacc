@@ -49,3 +49,17 @@
     }
   }
 }
+
+.sort_detail_handle {
+  padding: 0 4px;
+  color: #6b7280;
+  text-align: center;
+  cursor: move;
+  user-select: none;
+  touch-action: none;
+}
+
+.journal_detail.ui-sortable-helper {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}

@@ -107,7 +107,7 @@ class Journal < ApplicationRecord
     return @normal_details if @normal_details
 
     @normal_details = []
-    journal_details.each do |jd|
+    sorted_details.each do |jd|
       next unless jd.normal_detail?
 
       # 入力金額がない場合は、DBから読み込んだ時のはず
@@ -210,6 +210,7 @@ class Journal < ApplicationRecord
     # 仕訳チェック
     JournalUtil.validate_journal(self, old)
 
+    evacuate_detail_no
     save!
   end
 
@@ -308,13 +309,26 @@ class Journal < ApplicationRecord
   
   private
 
+  # 明細番号順の明細（明細番号が未設定の明細は末尾に元の順序で並べる）
+  def sorted_details
+    journal_details.each_with_index.sort_by {|jd, i| [jd.detail_no || Float::INFINITY, i] }.map(&:first)
+  end
+
   def set_detail_no
     detail_no = 1
-    journal_details.each do |jd|
+    # 消費税明細は通常明細の後ろに採番する
+    sorted_details.partition(&:normal_detail?).flatten.each do |jd|
       next if jd.deleted?
       jd.detail_no = detail_no
       detail_no += 1
     end
+  end
+
+  # 明細番号は伝票内で一意のため、並び替え時に更新途中で重複しないように
+  # 番号が変わる明細のDB上の値を一時的に負数に退避する
+  def evacuate_detail_no
+    ids = journal_details.select {|jd| jd.persisted? && jd.detail_no_changed? }.map(&:id)
+    JournalDetail.where(id: ids).update_all('detail_no = -detail_no') if ids.any?
   end
 
   # 伝票の合計金額を取得する

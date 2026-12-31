@@ -393,6 +393,50 @@ class JournalsController::CrudTest < ActionController::TestCase
     assert_equal 1000, @journal.normal_details[1].input_amount.to_i
   end
 
+  def test_登録_明細番号の順に並ぶこと
+    post :create, xhr: true, params: {
+      journal: {
+        ym: '200803', day: '04', remarks: '明細の並び替え',
+        journal_details_attributes: {
+          '0' => {detail_no: 3, dc_type: '1', account_id: '2', branch_id: '2', input_amount: '100'},
+          '1' => {detail_no: 1, dc_type: '1', account_id: '2', branch_id: '2', input_amount: '200'},
+          '2' => {detail_no: 2, dc_type: '2', account_id: '28', branch_id: '2', input_amount: '300'}
+        }
+      }
+    }
+    assert_template 'common/reload'
+
+    details = Journal.find(assigns(:journal).id).normal_details
+    assert_equal [200, 300, 100], details.map(&:amount)
+    assert_equal [1, 2, 3], details.map(&:detail_no)
+  end
+
+  def test_更新_消費税明細がある伝票の明細を並び替え
+    jh = Journal.find(11)
+    first, second = jh.normal_details
+
+    params = {
+      id: jh.id,
+      journal: {
+        ym: 200907, day: 1, remarks: '明細の並び替え', lock_version: jh.lock_version,
+        journal_details_attributes: {
+          '0' => {id: first.id, detail_no: 2, dc_type: DC_TYPE_DEBIT, account_id: 27, branch_id: 1, input_amount: '1000',
+                  tax_type: TAX_TYPE_INCLUSIVE, tax_rate_percent: 5, tax_amount: 47},
+          '1' => {id: second.id, detail_no: 1, dc_type: DC_TYPE_CREDIT, account_id: 2, branch_id: 1, input_amount: '1000',
+                  tax_type: TAX_TYPE_NONTAXABLE}
+        }
+      }
+    }
+    patch :update, xhr: true, params: params
+    assert_template 'common/reload'
+
+    jh = Journal.find(jh.id)
+    assert_equal [second.id, first.id], jh.normal_details.map(&:id)
+    assert_equal [1, 2], jh.normal_details.map(&:detail_no)
+    assert_equal 47, jh.normal_details.last.tax_detail.amount
+    assert_equal 3, jh.normal_details.last.tax_detail.detail_no
+  end
+
   # 賃金台帳から登録された仕訳の更新テスト
   def test_update_payroll
     remarks = "賃金台帳から登録された仕訳の更新テスト #{Time.now}"

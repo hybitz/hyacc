@@ -6,15 +6,18 @@ class Journal {
   }
 
   add_detail(trigger) {
-    const tbody = $(trigger).closest('table').find('tbody');
+    const tfoot = $(trigger).closest('tfoot');
 
+    // 並び替えにより末尾の明細のindexが最大とは限らない
+    const indexes = this._get_details().map((_, el) => $(el).data('index')).get();
     const params = {
-      index: this._get_details().last().data('index') + 1,
+      index: Math.max(-1, ...indexes) + 1,
       format: 'html'
     };
 
     $.get(this.options.add_detail_path, params, (html) => {
-      tbody.append(html);
+      tfoot.before(html);
+      this._refresh_detail_no();
     });
   }
 
@@ -185,12 +188,12 @@ class Journal {
 
   _get_next_detail(trigger) {
     const detail = this._get_detail(trigger);
-    return detail.next().next().next().next();
+    return detail.closest('tbody').next('tbody').find('tr[data-detail_id]');
   }
 
   _get_prev_detail(trigger) {
     const detail = this._get_detail(trigger);
-    return detail.prev().prev().prev().prev();
+    return detail.closest('tbody').prev('tbody').find('tr[data-detail_id]');
   }
 
   _get_tax_amount(detail) {
@@ -248,6 +251,7 @@ class Journal {
       this._init_validation();
       this._init_event_handlers();
       this._init_ym();
+      this._init_sortable();
       this._refresh_tax_rate_all({visibility_only: true});
       this._refresh_total_amount();
       this.get_day().focus().select();
@@ -362,6 +366,38 @@ class Journal {
         const detail = this._get_detail(e.target);
         this._get_prev_detail(detail).find(input_selector).focus().select();
       }
+    });
+  }
+
+  // 明細（tbody単位）をドラッグで並び替え
+  _init_sortable() {
+    this._refresh_detail_no();
+
+    $(this.selector).find('table.journal_details').sortable({
+      items: '> tbody.journal_detail',
+      handle: '.sort_detail_handle',
+      axis: 'y',
+      forcePlaceholderSize: true,
+      helper: (_, tbody) => {
+        // ドラッグ中はテーブルから切り離されるため、列幅を固定する
+        const cells = tbody.children('tr:visible').children();
+        const widths = cells.map((_, el) => el.getBoundingClientRect().width).get();
+        cells.each((i, el) => {
+          $(el).css({boxSizing: 'border-box', width: widths[i]});
+        });
+        return tbody;
+      },
+      stop: (_, ui) => {
+        ui.item.children('tr').children().css({boxSizing: '', width: ''});
+        this._refresh_detail_no();
+      }
+    });
+  }
+
+  // 画面上の並び順を明細番号に反映
+  _refresh_detail_no() {
+    this._get_details().each((i, el) => {
+      $(el).find('input[name*="\\[detail_no\\]"]').val(i + 1);
     });
   }
 

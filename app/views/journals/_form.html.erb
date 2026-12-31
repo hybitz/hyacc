@@ -41,7 +41,10 @@
     <table class="journalTable journal_details">
       <thead>
         <tr>
-          <th>貸借</th>
+          <% unless @receipt_edit_only %>
+            <th></th>
+          <% end %>
+          <th class="text-center">貸借</th>
           <th>勘定科目</th>
           <th>補助科目</th>
           <th>計上部門</th>
@@ -55,16 +58,14 @@
           </th>
         </tr>
       </thead>
-      <tbody>
-        <% @journal.normal_details.each_with_index do |jd, i| %>
-          <%= render 'detail_fields', jd: jd, index: i %>
-        <% end %>
-      </tbody>
+      <% @journal.normal_details.each_with_index do |jd, i| %>
+        <%= render 'detail_fields', jd: jd, index: i %>
+      <% end %>
 
       <% unless @receipt_edit_only %>
         <tfoot>
           <tr>
-            <td colspan="8"></td>
+            <td colspan="9"></td>
             <td class="text-center" colspan="2">
               <%= link_to '明細追加', '#', onclick: 'journal.add_detail(this); return false;' %>
             </td>

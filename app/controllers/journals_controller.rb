@@ -167,7 +167,7 @@ class JournalsController < Base::HyaccController
     permitted = [
       :ym, :day, :remarks, :amount, :lock_version,
       journal_details_attributes: [
-        :id, :_destroy, :dc_type, :account_id, :branch_id, :sub_account_id,
+        :id, :_destroy, :detail_no, :dc_type, :account_id, :branch_id, :sub_account_id,
         :donation_recipient_id,
         :input_amount, :tax_type, :tax_rate_percent, :tax_amount,
         :social_expense_number_of_people, :settlement_type, :note, :allocation_type,

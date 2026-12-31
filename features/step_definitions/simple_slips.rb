@@ -272,7 +272,36 @@ end
     find('#simple_slip_ym').send_keys(:tab)
 
     val = find('#simple_slip_ym').value
-    assert_match(/\d{4}02/, val)
+    assert_equal '202502', val
+
+    page.execute_script <<~JS
+      if (window._originalDate) {
+        window.Date = window._originalDate;
+        delete window._originalDate;
+      }
+    JS
+  end
+end
+
+もし /^(登録|編集)画面で(\d+)月(\d+)日に年月へ月だけ入力した場合は次のように変換される$/ do |action, month, day, ast_table|
+  form_selector = action == '登録' ? '#new_simple_slip' : "#edit_simple_slip"
+  assert has_selector?(form_selector)
+  within form_selector do
+    page.execute_script <<~JS
+      window._originalDate = Date;
+      window.Date = function(...args) {
+        if (args.length === 0) {
+          return new window._originalDate(2026, #{month.to_i - 1}, #{day.to_i});
+        }
+        return new window._originalDate(...args);
+      };
+    JS
+
+    normalize_table(ast_table).each do |row|
+      fill_in 'simple_slip_ym', with: row[0]
+      find('#simple_slip_ym').send_keys(:tab)
+      assert_equal row[1], find('#simple_slip_ym').value
+    end
 
     page.execute_script <<~JS
       if (window._originalDate) {

@@ -249,7 +249,34 @@ end
   find('#journal_ym').send_keys(:tab)
 
   val = find('#journal_ym').value
-  assert_match(/\d{4}02/, val)
+  assert_equal '202502', val
+
+  page.execute_script <<~JS
+    if (window._originalDate) {
+      window.Date = window._originalDate;
+      delete window._originalDate;
+    }
+  JS
+end
+
+もし /^(\d+)月(\d+)日に月だけ入力した場合は次のように変換される$/ do |month, day, ast_table|
+  assert has_dialog?(/振替伝票.*追加/)
+
+  page.execute_script <<~JS
+    window._originalDate = Date;
+    window.Date = function(...args) {
+      if (args.length === 0) {
+        return new window._originalDate(2026, #{month.to_i - 1}, #{day.to_i});
+      }
+      return new window._originalDate(...args);
+    };
+  JS
+
+  normalize_table(ast_table).each do |row|
+    fill_in 'journal_ym', with: row[0]
+    find('#journal_ym').send_keys(:tab)
+    assert_equal row[1], find('#journal_ym').value
+  end
 
   page.execute_script <<~JS
     if (window._originalDate) {

@@ -294,7 +294,7 @@ GEM
     mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.1216)
+    mime-types-data (3.2026.1222)
     mimemagic (0.4.3)
       nokogiri (~> 1)
       rake
@@ -374,12 +374,12 @@ GEM
     prettyprint (0.2.1)
     prism (2.3.0-x86_64-linux-gnu)
     public_suffix (7.1.0)
-    puma (8.2.0)
+    puma (8.2.1)
       nio4r (~> 2.0)
     racc (1.8.1)
     rack (3.2.9)
-    rack-mini-profiler (5.0.2)
-      rack (>= 2.1.0)
+    rack-mini-profiler (6.0.0)
+      rack (>= 2.2.0)
     rack-protection (4.2.2)
       base64 (>= 0.1.0)
       logger (>= 1.6.0)
@@ -449,7 +449,7 @@ GEM
     responders (3.2.1)
       actionpack (>= 7.0)
       railties (>= 7.0)
-    rexml (3.5.1)
+    rexml (3.5.2)
     ruby-graphviz (1.2.5)
       rexml
     ruby-progressbar (1.13.0)

@@ -178,7 +178,7 @@ class Journal {
   _get_input_amount(detail) {
     let ret = $(detail).find('input[name*="\\[input_amount\\]"]').val();
 
-    ret = parseInt(ret);
+    ret = toInt(ret);
     if (isNaN(ret)) {
       ret = 0;
     }
@@ -199,7 +199,7 @@ class Journal {
   _get_tax_amount(detail) {
     let ret = $(detail).find('input[name*="\\[tax_amount\\]"]').val();
 
-    ret = parseInt(ret);
+    ret = toInt(ret);
     if (isNaN(ret)) {
       ret = 0;
     }
@@ -529,7 +529,7 @@ class Journal {
         return true;
       }
 
-      const amount = parseInt($(el).find('input[name*="\\[input_amount\\]"]').val());
+      const amount = toInt($(el).find('input[name*="\\[input_amount\\]"]').val());
       if (isNaN(amount) || amount == 0) {
         errors.push(`${i + 1}行目の金額が未入力です。`);
       }

@@ -286,6 +286,19 @@ end
   JS
 end
 
+もし /^1行目の金額欄に1,000を入力してフォーカスを外す$/ do
+  fill_in 'journal_journal_details_attributes_0_input_amount', with: '1,000'
+  find('#journal_journal_details_attributes_0_input_amount').send_keys(:tab)
+end
+
+ならば /^1行目の金額欄は1000である$/ do
+  assert_equal '1000', find('#journal_journal_details_attributes_0_input_amount').value
+end
+
+ならば /^借方合計は1,000である$/ do
+  assert_equal '1,000', find('.debit_amount_sum').text
+end
+
 もし /^10000を金額欄に入力する$/ do
   sign_in login_id: user.login_id unless current_user
   click_on '振替伝票'

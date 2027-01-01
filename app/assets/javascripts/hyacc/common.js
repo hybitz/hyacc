@@ -80,6 +80,15 @@ function toInt( amount ) {
   return parseInt( amount.replace(/,/g, "") );
 }
 
+$(document).on('blur', 'input.amountText', (e) => {
+  const input = e.currentTarget;
+  const stripped = input.value.replace(/,/g, '');
+  if (stripped !== input.value) {
+    input.value = stripped;
+    $(input).trigger('change');
+  }
+});
+
 /**
  * セレクトボックス内のオプションを入れ替えます。
  * 

@@ -1,36 +1,5 @@
-class ClosingAccountJob < ActiveJob::Base
+class ClosingAccountJob
   include HyaccConst
-  queue_as :default
-  
-  def perform(fiscal_year)
-    financial_statements = []
-    branch_ids = [0]
-    fiscal_year.company.branches.each do |branch|
-      branch_ids << branch.id
-    end
-
-    ApplicationRecord.transaction do
-      branch_ids.each do |branch_id|
-        pl_data = pl_monthly(fiscal_year, branch_id)
-        header = FinancialStatementHeader.new(:company_id => fiscal_year.company.id, :branch_id => branch_id,
-                                              :report_type => REPORT_TYPE_PL, :report_style => REPORT_STYLE_MONTHLY,
-                                              :fiscal_year => fiscal_year.fiscal_year)
-        header.max_node_level = calc_max_node_level(pl_data)
-        header.save!
-        
-        pl_data.each do |account_code, sum|
-          account = sum[:account]
-          summary = sum[:ym]
-          summary.each do |sum|
-            financial_statements << FinancialStatement.new(:ym => sum[:ym], :account_id => account.id,
-                                                           :account_name => account.name, :amount => sum[:amount],
-                                                           :financial_statement_header_id => header.id)
-          end
-        end
-        FinancialStatement.import financial_statements
-      end
-    end
-  end
   
   def pl_monthly(fiscal_year, branch_id)
     @fiscal_year = fiscal_year.fiscal_year

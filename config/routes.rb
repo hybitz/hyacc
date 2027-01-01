@@ -61,7 +61,6 @@ Rails.application.routes.draw do
 
   get 'closing', to: 'closing#index'
   get 'journal_admin', to: 'journal_admin#index'
-  get 'mv', to: 'mv#index'
   get 'report', to: 'report#index'
   
   get 'up' => 'rails/health#show', as: :rails_health_check

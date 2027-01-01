@@ -1,4 +1,17 @@
+.pagination-nav {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
 .pagination {
+  display: inline-flex;
+  flex-wrap: wrap;
   margin: 10px 20px;
-  display: inline !important;
+  vertical-align: middle;
+}
+
+.page-link {
+  min-width: 2.75em;
+  text-align: center;
 }

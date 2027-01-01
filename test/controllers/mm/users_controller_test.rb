@@ -12,6 +12,17 @@ class Mm::UsersControllerTest < ActionController::TestCase
     assert_not_nil assigns(:users)
   end
 
+  def test_index_のページネーションは_Bootstrap_の_Pagination_で描画する
+    freelancer.update!(slips_per_page: 5)
+    sign_in freelancer
+    get :index
+
+    assert_response :success
+    assert_operator assigns(:users).total_pages, :>, 1
+    assert_select 'nav.pagination-nav ul.pagination li.page-item a.page-link'
+    assert_select 'nav.pagination-nav ul.pagination li.page-item.active span.page-link', text: '1'
+  end
+
   def test_show
     sign_in admin
     get :show, params: {id: user.id}, xhr: true

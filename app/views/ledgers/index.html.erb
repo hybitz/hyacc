@@ -3,12 +3,6 @@
 <script>
   $(document).ready(function() {
     calcSum(<%= @account.dc_type if @account %>);
-
-    $('#ledgerContainer tbody').delegate('tr.journal', 'dblclick', function(e) {
-        if($(e.target).is(':not(a)')) {
-          $(this).find('a.show')[0].click();
-        }
-    });
   });
 
   function show_journals(trigger) {
